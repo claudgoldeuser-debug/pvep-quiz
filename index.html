@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f28c28">
+<title>PVEP Quiz — Apprends en jouant</title>
+<style>
+:root{
+  --orange:#f28c28;
+  --orange2:#ffad55;
+  --ink:#171717;
+  --muted:#777;
+  --paper:#fff;
+  --line:#ece7e1;
+  --soft:#fff5e9;
+  --green:#188653;
+  --red:#c33d3d;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  background:#faf9f7;
+  color:var(--ink);
+  font-family:Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif;
+  overflow-x:clip;
+}
+button,a,.chip,.answer{
+  touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent;
+}
+button{font:inherit;cursor:pointer}
+#concept,#jeux,#quiz{scroll-margin-top:84px}
+
+.topbar{
+  height:72px;
+  background:#fff;
+  border-bottom:1px solid var(--line);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  padding:0 max(5vw,20px);
+  position:sticky;
+  top:0;
+  z-index:5;
+}
+.brand{
+  display:flex;
+  align-items:center;
+  gap:11px;
+  font-weight:900;
+  letter-spacing:.5px;
+  font-size:21px;
+  white-space:nowrap;
+}
+.brand-mark{
+  width:38px;
+  height:38px;
+  flex:0 0 38px;
+  border-radius:12px;
+  background:var(--orange);
+  display:grid;
+  place-items:center;
+  color:white;
+  font-weight:950;
+  box-shadow:0 5px 14px #f28c2840;
+}
+.brand small{
+  display:block;
+  font-size:9px;
+  color:#888;
+  letter-spacing:2px;
+  margin-top:-2px;
+}
+.nav{
+  display:flex;
+  align-items:center;
+  gap:22px;
+  color:#666;
+  font-size:14px;
+}
+.nav a{
+  color:inherit;
+  text-decoration:none;
+  min-height:44px;
+  padding:8px 6px;
+  display:inline-flex;
+  align-items:center;
+  white-space:nowrap;
+  transition:color .15s;
+}
+
+.container{max-width:1100px;margin:auto;padding:0 22px}
+.hero{
+  padding:64px 0 38px;
+  background:radial-gradient(ellipse at 85% 10%,#ffe2c1 0,transparent 34%),linear-gradient(135deg,#fff 0%,#fff8f0 100%);
+  border-bottom:1px solid var(--line);
+}
+.eyebrow{
+  color:#b65e0d;
+  font-weight:800;
+  font-size:12px;
+  letter-spacing:2px;
+  text-transform:uppercase;
+}
+.hero h1{
+  font-size:clamp(36px,6vw,62px);
+  line-height:1.04;
+  max-width:720px;
+  margin:15px 0;
+  text-wrap:balance;
+}
+.hero h1 span{color:var(--orange)}
+.hero p{
+  color:#69645f;
+  max-width:610px;
+  font-size:clamp(15px,1.8vw,17px);
+  line-height:1.7;
+  margin:0 0 25px;
+}
+.primary{
+  background:var(--orange);
+  color:white;
+  border:0;
+  border-radius:12px;
+  padding:13px 20px;
+  min-height:46px;
+  font-weight:800;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  box-shadow:0 7px 18px #f28c2833;
+  transition:background .15s,transform .15s,box-shadow .15s;
+}
+.primary:active:not(:disabled){transform:translateY(1px)}
+.primary:disabled,
+#next:disabled{
+  background:#e6e2dc;
+  color:#5f5a54;
+  box-shadow:none;
+  cursor:not-allowed;
+  transform:none;
+  opacity:1;
+}
+.secondary{
+  background:#fff;
+  border:1px solid var(--line);
+  padding:12px 17px;
+  min-height:46px;
+  border-radius:12px;
+  font-weight:700;
+  color:#444;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  transition:background .15s,border-color .15s;
+}
+.secondary:active:not(:disabled){background:#f7f3ee}
+.hero-actions{display:flex;gap:12px;flex-wrap:wrap}
+.stats{display:flex;gap:30px;margin-top:35px;flex-wrap:wrap}
+.stat strong{display:block;font-size:clamp(18px,2.2vw,21px);line-height:1.25}
+.stat small{color:#888;line-height:1.4;display:block;margin-top:2px}
+
+.section-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:end;
+  gap:15px;
+  margin:35px 0 18px;
+}
+.section-head h2{margin:0;font-size:clamp(22px,3vw,26px)}
+.section-head p{color:#888;margin:6px 0 0;font-size:14px;line-height:1.5}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0 24px}
+.chip{
+  border:1px solid var(--line);
+  background:white;
+  border-radius:99px;
+  min-height:44px;
+  padding:10px 16px;
+  color:#666;
+  font-size:13px;
+  font-weight:700;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  transition:background .15s,border-color .15s,color .15s;
+}
+.chip.active{background:var(--soft);border-color:#f6c18d;color:#a65308}
+.chip:active{background:var(--soft)}
+
+.grid{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:17px;
+}
+.card{
+  background:white;
+  border:1px solid var(--line);
+  border-radius:18px;
+  overflow:hidden;
+  transition:transform .2s,box-shadow .2s;
+  box-shadow:0 5px 20px #22190b08;
+  display:flex;
+  flex-direction:column;
+}
+.card-art{
+  height:130px;
+  background:linear-gradient(135deg,#ffeedc,#ffd09e);
+  display:grid;
+  place-items:center;
+  font-size:52px;
+  position:relative;
+}
+.card-art.blue{background:linear-gradient(135deg,#e6f3ff,#c8e4ff)}
+.card-art.purple{background:linear-gradient(135deg,#f0e9ff,#d9caff)}
+.card-art.green{background:linear-gradient(135deg,#e4f7ed,#bfe8d0)}
+.tag{
+  position:absolute;
+  top:13px;
+  left:13px;
+  background:#ffffffd9;
+  padding:6px 10px;
+  border-radius:99px;
+  font-size:10px;
+  font-weight:900;
+  letter-spacing:.6px;
+}
+.card-body{
+  padding:17px;
+  display:flex;
+  flex-direction:column;
+  flex:1;
+}
+.card h3{margin:0 0 7px;font-size:18px;line-height:1.3}
+.card p{
+  margin:0;
+  color:#777;
+  font-size:13px;
+  line-height:1.5;
+  min-height:40px;
+}
+.card-meta{
+  display:flex;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:6px 10px;
+  color:#888;
+  font-size:12px;
+  margin:15px 0;
+  margin-top:auto;
+  padding-top:15px;
+}
+.card .primary{width:100%;padding:12px 16px;min-height:46px}
+
+.quiz-wrap{
+  display:none;
+  max-width:760px;
+  margin:45px auto 70px;
+  padding:0 20px;
+}
+.quiz-panel{
+  background:white;
+  border:1px solid var(--line);
+  border-radius:22px;
+  padding:clamp(20px,4vw,36px);
+  box-shadow:0 15px 45px #2b1a080c;
+}
+.quiz-top{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:10px 12px;
+  color:#777;
+  font-size:13px;
+}
+.quiz-top>span:nth-child(2){white-space:nowrap}
+.pill{
+  background:var(--soft);
+  color:#a65308;
+  border-radius:99px;
+  padding:7px 12px;
+  font-size:11px;
+  font-weight:900;
+  line-height:1.3;
+  max-width:100%;
+}
+.progress{
+  height:7px;
+  background:#f0ece7;
+  border-radius:99px;
+  margin:20px 0 26px;
+  overflow:hidden;
+}
+.progress span{display:block;height:100%;width:0;background:var(--orange);transition:.3s}
+.question{
+  font-size:clamp(21px,3.6vw,29px);
+  line-height:1.32;
+  margin:0 0 22px;
+  text-wrap:balance;
+}
+.answers{display:grid;gap:12px}
+.answer{
+  border:2px solid #e9e4de;
+  background:#fff;
+  border-radius:13px;
+  padding:14px 15px;
+  min-height:54px;
+  text-align:left;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  color:#333;
+  line-height:1.45;
+  transition:border-color .15s,background .15s,opacity .15s;
+}
+.answer>span:last-child{min-width:0}
+.answer:active:not(:disabled){background:#fffaf4}
+.answer.selected{border-color:var(--orange);background:#fff7ee}
+.letter{
+  width:30px;
+  height:30px;
+  flex:0 0 30px;
+  border-radius:9px;
+  background:#f4f1ed;
+  display:grid;
+  place-items:center;
+  font-size:12px;
+  font-weight:900;
+}
+.answer.correct,
+.answer.selected.correct{
+  border-color:#6fbf95;
+  background:#effaf3;
+}
+.answer.wrong,
+.answer.selected.wrong{
+  border-color:#df8686;
+  background:#fff3f3;
+}
+.answer.correct .letter{background:#d5f0df;color:var(--green)}
+.answer.wrong .letter{background:#f8dddd;color:var(--red)}
+.answer:disabled{cursor:default}
+.answer:disabled:not(.correct):not(.wrong){opacity:.74}
+
+.feedback{
+  display:none;
+  margin-top:18px;
+  padding:15px 16px;
+  border-radius:13px;
+  line-height:1.6;
+  font-size:14px;
+}
+.feedback.good{display:block;background:#effaf3;color:#176b43}
+.feedback.bad{display:block;background:#fff3f3;color:#963333}
+.quiz-controls{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  margin-top:22px;
+}
+.quiz-controls button{min-width:130px;min-height:48px}
+.timer{font-weight:800;color:#444;white-space:nowrap}
+
+.result{text-align:center;padding:20px 8px}
+.result .big{font-size:62px;line-height:1.1}
+.result h2{font-size:clamp(25px,4vw,30px);margin:12px 0}
+.result p{color:#777;line-height:1.6;max-width:460px;margin:0 auto}
+.result-box{
+  background:var(--soft);
+  border-radius:16px;
+  padding:20px 17px;
+  margin:22px auto;
+  max-width:300px;
+}
+.result .primary,.result .secondary{
+  min-height:48px;
+  margin:6px;
+  min-width:168px;
+}
+
+.footer{
+  margin-top:70px;
+  background:#191919;
+  color:#ddd;
+  padding:34px 20px;
+  text-align:center;
+}
+.footer strong{color:var(--orange)}
+.footer p{font-size:13px;color:#aaa;margin:8px 0}
+.footer .footer-credit{
+  margin:18px auto 0;
+  padding-top:14px;
+  border-top:1px solid #2b2b2b;
+  max-width:360px;
+  font-size:12px;
+  color:#949494;
+  letter-spacing:.2px;
+}
+.footer .footer-credit span{color:#d0d0d0;font-weight:600}
+
+/* Hover réservé aux pointeurs précis (évite le hover persistant sur tactile) */
+@media (hover:hover) and (pointer:fine){
+  .nav a:hover{color:var(--orange)}
+  .primary:hover:not(:disabled){background:#df7815;transform:translateY(-1px)}
+  .secondary:hover:not(:disabled){border-color:#d8cfc6;background:#fffaf4}
+  .chip:hover{background:var(--soft);border-color:#f6c18d;color:#a65308}
+  .card:hover{transform:translateY(-4px);box-shadow:0 12px 28px #22190b12}
+  .answer:hover:not(:disabled){border-color:#f2b06b;background:#fffaf4}
+}
+
+/* Configuration 2 : Tablette paysage (3 colonnes préservées) */
+@media (min-width:801px) and (max-width:1024px) and (orientation:landscape){
+  .container{padding:0 24px}
+  .hero{padding:52px 0 34px}
+  .grid{gap:15px}
+  .card-art{height:122px}
+  .card-body{padding:15px}
+}
+
+/* Configuration 3 : Tablette portrait (incl. 561, 768, 800, 810, 820, 834, 1024 px portrait)
+   + filet de sécurité si fenêtre <= 800px en paysage */
+@media (max-width:1024px) and (orientation:portrait), (max-width:800px){
+  .container{padding:0 28px}
+  .nav{gap:10px}
+  .nav a{padding:8px 8px;min-height:44px}
+
+  .hero{
+    padding:46px 0 34px;
+    text-align:center;
+    background:radial-gradient(ellipse at 50% 0%,#ffe2c1 0,transparent 48%),linear-gradient(180deg,#fff 0%,#fff8f0 100%);
+  }
+  .hero h1{
+    font-size:clamp(32px,5.4vw,48px);
+    max-width:620px;
+    margin:14px auto;
+  }
+  .hero p{margin:0 auto 24px;max-width:560px}
+  .hero-actions{justify-content:center}
+  .hero-actions .primary,.hero-actions .secondary{min-height:48px;padding:13px 22px}
+  .stats{
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:16px;
+    max-width:600px;
+    margin:32px auto 0;
+  }
+
+  .section-head{
+    text-align:center;
+    flex-direction:column;
+    align-items:center;
+    margin:34px 0 18px;
+  }
+  .filters{justify-content:center;gap:10px;margin:18px 0 24px}
+
+  .grid{
+    grid-template-columns:1fr;
+    max-width:540px;
+    margin-inline:auto;
+    gap:20px;
+  }
+  .card-art{height:146px;font-size:56px}
+  .card-body{padding:20px}
+  .card p{min-height:auto;font-size:14px}
+  .card-meta{font-size:13px;padding-top:16px;margin:12px 0 16px}
+  .card .primary{min-height:48px}
+
+  .quiz-wrap{margin:34px auto 56px;padding:0 22px;max-width:660px}
+  .question{font-size:clamp(21px,3.3vw,26px)}
+  .answers{gap:13px}
+  .answer{min-height:56px;padding:14px 16px}
+  .quiz-controls{gap:14px}
+  .quiz-controls .secondary{min-width:136px}
+  .quiz-controls .primary{flex:1;max-width:280px}
+
+  .footer{margin-top:58px}
+}
+
+/* Configuration 4 : Smartphone portrait */
+@media (max-width:560px){
+  #concept,#jeux,#quiz{scroll-margin-top:76px}
+  .topbar{height:64px;padding:0 16px;gap:10px}
+  .brand{font-size:18px;gap:9px}
+  .brand-mark{width:34px;height:34px;flex:0 0 34px;border-radius:10px;font-size:16px}
+  .brand small{font-size:8px;letter-spacing:1.6px}
+  .nav{gap:4px}
+  .nav a:not(:last-child){display:none}
+  .nav a{padding:8px 10px}
+
+  .container{padding:0 18px}
+  .hero{padding:34px 0 28px}
+  .hero h1{font-size:clamp(29px,8.2vw,39px);line-height:1.08}
+  .hero p{font-size:15px;line-height:1.62;margin-bottom:22px}
+  .hero-actions{flex-direction:column;align-items:stretch;max-width:340px;margin-inline:auto}
+  .hero-actions .primary,.hero-actions .secondary{width:100%}
+  .stats{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:16px 14px;
+    margin-top:26px;
+    max-width:380px;
+  }
+  .stats .stat:last-child{grid-column:1 / -1}
+
+  .section-head{margin:28px 0 14px}
+  .filters{gap:8px;margin:16px 0 20px}
+  .chip{font-size:13px;padding:9px 14px}
+
+  .grid{gap:16px}
+  .card-art{height:122px;font-size:48px}
+  .card-body{padding:17px}
+  .card p{font-size:13.5px}
+
+  .quiz-wrap{margin:24px auto 46px;padding:0 14px}
+  .quiz-panel{padding:18px;border-radius:18px}
+  .quiz-top{
+    display:grid;
+    grid-template-columns:1fr auto;
+    align-items:center;
+    gap:10px 12px;
+  }
+  .quiz-top .pill{grid-column:1 / -1;justify-self:start}
+  .progress{margin:16px 0 22px}
+  .question{font-size:clamp(19px,5.2vw,23px);margin-bottom:18px}
+  .answers{gap:11px}
+  .answer{min-height:54px;padding:13px 14px;font-size:15px}
+
+  .quiz-controls{gap:10px;margin-top:20px}
+  .quiz-controls button{min-width:0;min-height:48px;padding:12px 14px;font-size:14px}
+  .quiz-controls .secondary{flex:0 0 auto;min-width:106px}
+  .quiz-controls .primary{flex:1;max-width:none}
+
+  .result{padding:14px 4px}
+  .result .big{font-size:52px}
+  .result-box{max-width:none}
+  .result .primary,.result .secondary{
+    display:flex;
+    width:100%;
+    min-width:0;
+    margin:10px 0 0;
+  }
+
+  .footer{margin-top:48px;padding:28px 16px}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><div class="brand-mark">P</div><div>PVEP <small>APPRENDS EN JOUANT</small></div></div>
+  <nav class="nav"><a href="#jeux">Les quiz</a><a href="#concept">Le concept</a><a href="#jeux">Découvrir</a></nav>
+</header>
+<section class="hero" id="concept">
+ <div class="container">
+  <div class="eyebrow">La connaissance devient un jeu</div>
+  <h1>Tu regardes. Tu apprends.<br><span>Tu relèves le défi.</span></h1>
+  <p>Teste tes connaissances avec des quiz inspirés de faits scientifiques, du cerveau, de l'espace et des mystères du monde. Une question, quatre choix et une explication pour apprendre à chaque étape.</p>
+  <div class="hero-actions"><button class="primary" onclick="document.getElementById('jeux').scrollIntoView({behavior:'smooth'})">Explorer les quiz →</button><button class="secondary" onclick="startQuiz('brain')">Jouer maintenant</button></div>
+  <div class="stats"><div class="stat"><strong>4 choix</strong><small>Une seule bonne réponse</small></div><div class="stat"><strong>100 %</strong><small>Curiosité et découverte</small></div><div class="stat"><strong>À ton rythme</strong><small>Apprends après chaque réponse</small></div></div>
+ </div>
+</section>
+<main class="container" id="jeux">
+ <div class="section-head"><div><div class="eyebrow">À toi de jouer</div><h2>Choisis ton défi</h2><p>Chaque quiz est une mini-aventure de connaissances.</p></div></div>
+ <div class="filters">
+  <button class="chip active" data-filter="all">Tout découvrir</button><button class="chip" data-filter="science">Science</button><button class="chip" data-filter="espace">Espace</button><button class="chip" data-filter="corps">Corps humain</button>
+ </div>
+ <div class="grid" id="cards">
+  <article class="card" data-category="corps"><div class="card-art"><span class="tag">CORPS HUMAIN</span>🧠</div><div class="card-body"><h3>Les secrets du cerveau</h3><p>Mémoire, neurones et fonctions cérébrales : que sais-tu vraiment ?</p><div class="card-meta"><span>5 questions</span><span>⏱ Sans pression</span></div><button class="primary" onclick="startQuiz('brain')">Lancer le quiz</button></div></article>
+  <article class="card" data-category="espace"><div class="card-art blue"><span class="tag">ESPACE</span>🪐</div><div class="card-body"><h3>Mystères de l'univers</h3><p>Trou noir, planètes et étoiles : explore les grandes questions de l'espace.</p><div class="card-meta"><span>5 questions</span><span>⏱ Sans pression</span></div><button class="primary" onclick="startQuiz('space')">Lancer le quiz</button></div></article>
+  <article class="card" data-category="science"><div class="card-art purple"><span class="tag">SCIENCE</span>🔬</div><div class="card-body"><h3>Science étonnante</h3><p>Des faits surprenants sur la nature et les phénomènes scientifiques.</p><div class="card-meta"><span>5 questions</span><span>⏱ Sans pression</span></div><button class="primary" onclick="startQuiz('science')">Lancer le quiz</button></div></article>
+ </div>
+</main>
+<section class="quiz-wrap" id="quiz">
+ <div class="quiz-panel">
+  <div class="quiz-top"><span class="pill" id="quizCategory">PVEP QUIZ</span><span>Question <b id="qNumber">1</b>/<b id="qTotal">5</b></span><span class="timer" id="score">⭐ 0 point</span></div>
+  <div class="progress"><span id="progress"></span></div>
+  <div id="questionArea"><h2 class="question" id="question"></h2><div class="answers" id="answers"></div><div class="feedback" id="feedback"></div><div class="quiz-controls"><button class="secondary" onclick="quitQuiz()">← Quitter</button><button class="primary" id="next" disabled onclick="nextQuestion()">Valider</button></div></div>
+  <div class="result" id="result" hidden></div>
+ </div>
+</section>
+<footer class="footer">
+  <div class="brand" style="justify-content:center;color:white"><div class="brand-mark">P</div>PVEP</div>
+  <p>Découvrir le monde, une question à la fois.</p>
+  <p>© 2026 PVEP — Apprends en jouant.</p>
+  <p class="footer-credit">Un projet conçu et développé par <span>Paul Othniel</span></p>
+</footer>
+<script>
+const quizzes={
+brain:{name:"LES SECRETS DU CERVEAU",questions:[
+{q:"Quelle est la principale fonction de l'hippocampe dans le cerveau ?",a:["Contrôler les mouvements volontaires","Participer à la formation des souvenirs","Réguler directement le rythme cardiaque","Produire les hormones de croissance"],c:1,e:"L'hippocampe joue un rôle essentiel dans la formation et la consolidation de nouveaux souvenirs."},
+{q:"Comment appelle-t-on les cellules qui transmettent des informations dans le système nerveux ?",a:["Les globules rouges","Les neurones","Les plaquettes","Les alvéoles"],c:1,e:"Les neurones sont des cellules spécialisées qui communiquent grâce à des signaux électriques et chimiques."},
+{q:"Quelle partie du cerveau participe notamment à l'équilibre et à la coordination des mouvements ?",a:["Le cervelet","L'hippocampe","L'hypothalamus","Le cortex visuel"],c:0,e:"Le cervelet contribue à la coordination des mouvements, à la posture et à l'équilibre."},
+{q:"Quel est le rôle principal de la moelle épinière ?",a:["Digérer les aliments","Transmettre des informations entre le cerveau et le corps","Fabriquer les globules rouges","Filtrer le sang"],c:1,e:"La moelle épinière transmet de nombreux messages nerveux entre le cerveau et le reste du corps et participe aux réflexes."},
+{q:"Les neurones communiquent notamment au niveau de zones appelées…",a:["Synapses","Alvéoles","Articulations","Capillaires"],c:0,e:"Une synapse est une zone de communication entre un neurone et une autre cellule."}]},
+space:{name:"MYSTÈRES DE L'UNIVERS",questions:[
+{q:"Que désigne principalement un trou noir ?",a:["Une planète sans lumière","Une région de l'espace dont la gravité est si forte que même la lumière ne peut s'en échapper","Une étoile qui vient de naître","Un espace totalement vide"],c:1,e:"Au-delà de son horizon des événements, rien ne peut ressortir d'un trou noir, pas même la lumière."},
+{q:"Quelle étoile se trouve au centre de notre système solaire ?",a:["Sirius","Proxima du Centaure","Le Soleil","Véga"],c:2,e:"Le Soleil est l'étoile autour de laquelle gravitent les planètes de notre système solaire."},
+{q:"Quelle planète est célèbre pour ses anneaux très visibles ?",a:["Mars","Saturne","Mercure","Vénus"],c:1,e:"Saturne possède un vaste système d'anneaux composés principalement de glace et de débris rocheux."},
+{q:"Comment appelle-t-on le mouvement de la Terre autour du Soleil ?",a:["La rotation","La révolution","La précession lunaire","La gravitation"],c:1,e:"La révolution est le mouvement orbital de la Terre autour du Soleil. La rotation est son mouvement sur elle-même."},
+{q:"La lumière du Soleil met environ combien de temps à atteindre la Terre ?",a:["8 minutes et 20 secondes","8 secondes","1 heure","24 heures"],c:0,e:"La lumière voyage à environ 300 000 km/s et met un peu plus de huit minutes pour parcourir la distance Soleil-Terre."}]},
+science:{name:"SCIENCE ÉTONNANTE",questions:[
+{q:"Quel gaz les plantes absorbent-elles principalement pour la photosynthèse ?",a:["L'oxygène","Le dioxyde de carbone","L'azote","L'hélium"],c:1,e:"Les plantes utilisent le dioxyde de carbone, l'eau et l'énergie lumineuse pour fabriquer des sucres lors de la photosynthèse."},
+{q:"À pression atmosphérique normale, à quelle température l'eau pure bout-elle ?",a:["0 °C","50 °C","100 °C","150 °C"],c:2,e:"À la pression atmosphérique standard, l'eau pure bout à 100 °C. La température change avec la pression."},
+{q:"Quelle force nous maintient à la surface de la Terre ?",a:["Le magnétisme uniquement","La gravité","La friction de l'air","L'électricité statique"],c:1,e:"La gravité est l'attraction entre les objets qui possèdent une masse. Celle de la Terre nous attire vers son centre."},
+{q:"Quel organe permet principalement les échanges gazeux lors de la respiration humaine ?",a:["Les poumons","L'estomac","Le foie","Les reins"],c:0,e:"Dans les poumons, les échanges d'oxygène et de dioxyde de carbone se font principalement au niveau des alvéoles."},
+{q:"Quel est le symbole chimique de l'or ?",a:["Ag","Fe","Au","O"],c:2,e:"Le symbole chimique de l'or est Au, issu du mot latin aurum."}]}
+};
+// STATISTIQUES : crée un compteur gratuit sur https://www.goatcounter.com/
+// Puis remplace le texte vide ci-dessous par le code de ton site GoatCounter.
+// Tant que ce champ est vide, aucune donnée de visite n'est envoyée.
+const PVEP_GOATCOUNTER_CODE = "";
+if (PVEP_GOATCOUNTER_CODE.trim()) {
+  const analyticsScript = document.createElement("script");
+  analyticsScript.async = true;
+  analyticsScript.dataset.goatcounter =
+    "https://" + PVEP_GOATCOUNTER_CODE.trim() + ".goatcounter.com/count";
+  analyticsScript.src = "https://gc.zgo.at/count.js";
+  document.head.appendChild(analyticsScript);
+}
+
+let current=[],index=0,points=0,chosen=null,locked=false,currentQuizId='';
+function startQuiz(id){currentQuizId=id;document.getElementById('next').onclick=nextQuestion;current=quizzes[id].questions;index=0;points=0;document.getElementById('quizCategory').textContent=quizzes[id].name;document.getElementById('qTotal').textContent=current.length;document.getElementById('questionArea').hidden=false;document.getElementById('result').hidden=true;document.getElementById('quiz').style.display='block';document.getElementById('quiz').scrollIntoView({behavior:'smooth'});renderQuestion()}
+function renderQuestion(){chosen=null;locked=false;let q=current[index];document.getElementById('qNumber').textContent=index+1;document.getElementById('score').textContent='⭐ '+points+' point'+(points>1?'s':'');document.getElementById('progress').style.width=(index/current.length*100)+'%';document.getElementById('question').textContent=q.q;document.getElementById('feedback').className='feedback';document.getElementById('feedback').textContent='';document.getElementById('next').disabled=true;document.getElementById('next').textContent='Valider';let box=document.getElementById('answers');box.innerHTML='';q.a.forEach((v,i)=>{let b=document.createElement('button');b.className='answer';b.innerHTML='<span class="letter">'+String.fromCharCode(65+i)+'</span><span></span>';b.querySelector('span:last-child').textContent=v;b.onclick=()=>selectAnswer(i,b);box.appendChild(b)})}
+function selectAnswer(i,btn){if(locked)return;chosen=i;document.querySelectorAll('.answer').forEach(x=>x.classList.remove('selected'));btn.classList.add('selected');document.getElementById('next').disabled=false}
+function nextQuestion(){if(chosen===null||locked)return;locked=true;let q=current[index],buttons=[...document.querySelectorAll('.answer')];buttons.forEach((b,i)=>{b.disabled=true;if(i===q.c)b.classList.add('correct');if(i===chosen&&i!==q.c)b.classList.add('wrong')});let good=chosen===q.c;if(good)points++;let f=document.getElementById('feedback');f.className='feedback '+(good?'good':'bad');f.textContent=(good?'Bonne réponse ! ':'Pas tout à fait. ')+q.e;document.getElementById('score').textContent='⭐ '+points+' point'+(points>1?'s':'');let n=document.getElementById('next');n.disabled=false;n.textContent=index===current.length-1?'Voir mon résultat':'Question suivante →';n.onclick=advance}
+function advance(){if(!locked)return;if(index<current.length-1){index++;document.getElementById('next').onclick=nextQuestion;renderQuestion()}else showResult()}
+function showResult(){
+if (window.goatcounter && typeof window.goatcounter.count === "function") {
+  window.goatcounter.count({path: "quiz/" + currentQuizId + "/termine", title: "Quiz terminé : " + currentQuizId});
+}
+document.getElementById('questionArea').hidden=true;document.getElementById('progress').style.width='100%';let r=document.getElementById('result');r.hidden=false;let msg=points===5?'Excellent ! Tu maîtrises très bien le sujet.':points>=3?'Bien joué ! Tu as de bonnes connaissances.':'Chaque réponse est une occasion d’apprendre. Retente le défi !';r.innerHTML='<div class="big">'+(points>=4?'🏆':points>=2?'⭐':'🧠')+'</div><h2>Défi terminé !</h2><p>'+msg+'</p><div class="result-box"><strong style="font-size:30px;color:#d87513">'+points+' / '+current.length+'</strong><br><span style="color:#777">bonnes réponses</span></div><button class="primary" onclick="replay()">Rejouer ce quiz</button> <button class="secondary" onclick="quitQuiz()">Autres quiz</button>'}
+function replay(){index=0;points=0;document.getElementById('questionArea').hidden=false;document.getElementById('result').hidden=true;document.getElementById('next').onclick=nextQuestion;renderQuestion()}
+function quitQuiz(){document.getElementById('quiz').style.display='none';document.getElementById('jeux').scrollIntoView({behavior:'smooth'})}
+document.querySelectorAll('.chip').forEach(chip=>chip.addEventListener('click',()=>{document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));chip.classList.add('active');let f=chip.dataset.filter;document.querySelectorAll('.card').forEach(card=>card.style.display=f==='all'||card.dataset.category===f?'':'none')}));
+</script>
+</body>
+</html>
